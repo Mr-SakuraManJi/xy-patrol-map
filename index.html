@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>襄阳市社区电梯点位巡查最优路线地图（近距优选版 30.93 km）</title>
   <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
   <style>
@@ -25,6 +25,7 @@
       background: var(--bg);
       color: var(--text);
       height: 100vh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -281,18 +282,182 @@
       max-width: min(90vw, 420px); text-align: center; word-break: break-all;
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    /* 移动端专属控件在桌面端默认隐藏 */
+    .mobile-only { display: none; }
+    #mobile-backdrop { display: none; }
+    .mobile-dock { display: none; }
+
     @media (max-width: 900px) {
-      .main-wrap { flex-direction: column-reverse; }
-      aside { width: 100%; height: 48vh; border-right: none; border-top: 1px solid var(--border); }
-      header { flex-direction: column; align-items: flex-start; }
+      .mobile-only { display: flex; }
+      .main-wrap { position: relative; flex: 1; height: 100%; }
+      #map-box { width: 100%; height: 100%; }
+
+      /* 手机端默认只展示地图，header / aside / map-legend 默认全部隐藏 */
+      header {
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        position: fixed;
+        top: max(12px, env(safe-area-inset-top));
+        left: 12px;
+        right: 12px;
+        border-radius: 14px;
+        padding: 14px 14px 12px;
+        z-index: 2100;
+        max-height: 78dvh;
+        overflow-y: auto;
+        box-shadow: 0 16px 40px rgba(15, 23, 42, 0.36);
+      }
+      header.mobile-open { display: flex; }
+      .header-top-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .header-title h1 { font-size: 15px; line-height: 1.35; }
+      .header-title p { font-size: 11.5px; }
+      .kpi-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .kpi-pill { min-width: 0; padding: 6px 8px; }
+
+      .mobile-close-btn {
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: rgba(255, 255, 255, 0.14);
+        color: #fff;
+        border-radius: 8px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      aside {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 78dvh;
+        max-height: calc(100dvh - 52px);
+        border-right: none;
+        border-top: 1px solid var(--border);
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 -12px 36px rgba(15, 23, 42, 0.24);
+        z-index: 2050;
+        transform: translateY(105%);
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        pointer-events: none;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      aside.mobile-open {
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+
+      .mobile-drawer-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px 8px;
+        border-bottom: 1px solid var(--border);
+        background: #fff;
+        border-radius: 16px 16px 0 0;
+        flex-shrink: 0;
+      }
+      .mobile-drawer-title {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .mobile-drawer-handle {
+        width: 32px;
+        height: 4px;
+        border-radius: 999px;
+        background: #cbd5e1;
+        display: inline-block;
+      }
+      .mobile-drawer-close {
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        color: #475569;
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .map-legend {
+        display: none;
+        bottom: calc(74px + env(safe-area-inset-bottom));
+        right: 12px;
+        z-index: 1500;
+      }
+      .map-legend.mobile-open { display: block; }
+
+      #mobile-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(8, 12, 20, 0.36);
+        z-index: 2000;
+        display: none;
+      }
+      #mobile-backdrop.show { display: block; }
+
+      .mobile-dock {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        position: fixed;
+        left: 50%;
+        bottom: max(16px, env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        z-index: 1400;
+        padding: 5px 6px;
+        background: rgba(255, 255, 255, 0.94);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(203, 213, 225, 0.9);
+        border-radius: 999px;
+        box-shadow: 0 8px 26px rgba(15, 23, 42, 0.18);
+        max-width: calc(100vw - 20px);
+      }
+      .dock-btn {
+        border: none;
+        background: transparent;
+        color: #1e293b;
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 7px 11px;
+        border-radius: 999px;
+        cursor: pointer;
+        white-space: nowrap;
+        -webkit-tap-highlight-color: transparent;
+        transition: all 0.15s;
+      }
+      .dock-btn.active {
+        background: #2563eb;
+        color: #fff;
+      }
+
+      #toast {
+        bottom: calc(76px + env(safe-area-inset-bottom));
+      }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-title">
-      <h1>襄阳市社区框架电梯点位巡查路线（近距压缩优化版）</h1>
-      <p id="header-sub">起点/终点：襄阳市派克国际写字楼 ｜ 主推「襄城檀溪一条线 + 中昱万年城」极致近距闭环</p>
+  <header id="top-header">
+    <div class="header-top-row">
+      <div class="header-title">
+        <h1>襄阳市社区框架电梯点位巡查路线（近距压缩优化版）</h1>
+        <p id="header-sub">起点/终点：襄阳市派克国际写字楼 ｜ 主推「襄城檀溪一条线 + 中昱万年城」极致近距闭环</p>
+      </div>
+      <button type="button" class="mobile-only mobile-close-btn" id="m-close-header">关闭</button>
     </div>
     <div class="kpi-strip">
       <div class="kpi-pill">
@@ -315,7 +480,14 @@
   </header>
 
   <div class="main-wrap">
-    <aside>
+    <aside id="side-drawer">
+      <div class="mobile-only mobile-drawer-bar">
+        <div class="mobile-drawer-title">
+          <span class="mobile-drawer-handle"></span>
+          <span>巡查路线与工具</span>
+        </div>
+        <button type="button" class="mobile-drawer-close" id="m-close-drawer">收起 ✕</button>
+      </div>
       <div class="plan-switcher">
         <button class="plan-btn active" id="btn-planA" onclick="switchPlan('planA')">
           <div class="pt">推荐：极致近距版（30.93 km）</div>
@@ -377,6 +549,13 @@
     </div>
   </div>
 
+  <div id="mobile-backdrop"></div>
+  <div class="mobile-dock" id="mobile-dock" aria-label="手机端快捷工具栏">
+    <button type="button" class="dock-btn" id="m-btn-drawer">📋 路线列表</button>
+    <button type="button" class="dock-btn" id="m-btn-header">📊 概览</button>
+    <button type="button" class="dock-btn" id="m-btn-legend">🏷️ 图例</button>
+    <button type="button" class="dock-btn" id="m-btn-fit">🎯 全览</button>
+  </div>
   <div id="toast"></div>
   <div id="navmask" role="dialog" aria-modal="true" aria-labelledby="nsName">
     <div id="navsheet">
@@ -543,6 +722,46 @@
       map.fitBounds(bounds.pad(0.14));
     }
 
+    function isMobileView() {
+      return window.innerWidth <= 900;
+    }
+
+    function closeMobilePanels() {
+      const headerEl = document.getElementById("top-header");
+      const drawerEl = document.getElementById("side-drawer");
+      const legendEl = document.querySelector(".map-legend");
+      const backdropEl = document.getElementById("mobile-backdrop");
+      if (headerEl) headerEl.classList.remove("mobile-open");
+      if (drawerEl) drawerEl.classList.remove("mobile-open");
+      if (legendEl) legendEl.classList.remove("mobile-open");
+      if (backdropEl) backdropEl.classList.remove("show");
+      document.getElementById("m-btn-drawer")?.classList.remove("active");
+      document.getElementById("m-btn-header")?.classList.remove("active");
+      document.getElementById("m-btn-legend")?.classList.remove("active");
+    }
+
+    function toggleMobilePanel(type) {
+      const headerEl = document.getElementById("top-header");
+      const drawerEl = document.getElementById("side-drawer");
+      const legendEl = document.querySelector(".map-legend");
+      const backdropEl = document.getElementById("mobile-backdrop");
+
+      const targetMap = {
+        drawer: { el: drawerEl, btn: document.getElementById("m-btn-drawer"), needBackdrop: true },
+        header: { el: headerEl, btn: document.getElementById("m-btn-header"), needBackdrop: true },
+        legend: { el: legendEl, btn: document.getElementById("m-btn-legend"), needBackdrop: false }
+      };
+      const cur = targetMap[type];
+      if (!cur || !cur.el) return;
+      const willOpen = !cur.el.classList.contains("mobile-open");
+      closeMobilePanels();
+      if (willOpen) {
+        cur.el.classList.add("mobile-open");
+        cur.btn?.classList.add("active");
+        if (cur.needBackdrop && backdropEl) backdropEl.classList.add("show");
+      }
+    }
+
     window.selectStop = function(idx, pan = true, openNav = false) {
       if (!ROUTE_DATA.stops || !ROUTE_DATA.stops[idx]) return;
       activeStepIdx = idx;
@@ -552,6 +771,7 @@
       const lon = currentCoordMode === "gcj" ? stop.gcj_lon : stop.lon;
       if (pan) map.setView([lat, lon], 15, { animate: true });
       if (idx > 0) highlightLeg(idx - 1, false);
+      if (isMobileView()) closeMobilePanels();
       if (openNav) {
         // 避免 Leaflet 气泡与居中导航弹窗同时叠加遮挡
         if (markers[idx]) markers[idx].closePopup();
@@ -572,7 +792,10 @@
           line.setStyle({ color: isReturn ? "#64748b" : "#2563eb", weight: 4.5, opacity: 0.72 });
         }
       });
-      if (zoom) map.fitBounds(legPolylines[legIdx].getBounds().pad(0.25));
+      if (zoom) {
+        if (isMobileView()) closeMobilePanels();
+        map.fitBounds(legPolylines[legIdx].getBounds().pad(0.25));
+      }
     };
 
     function buildSidebar() {
@@ -782,7 +1005,10 @@
 
     window.openNavSheetByIdx = function(idx) {
       const stop = ROUTE_DATA.stops && ROUTE_DATA.stops[idx];
-      if (stop) openNavSheet(stop);
+      if (stop) {
+        if (isMobileView()) closeMobilePanels();
+        openNavSheet(stop);
+      }
     };
 
     function closeNavSheet() {
@@ -843,7 +1069,10 @@
       renderMapLayers();
     });
 
-    document.getElementById("btn-fit").addEventListener("click", fitAll);
+    document.getElementById("btn-fit").addEventListener("click", () => {
+      if (isMobileView()) closeMobilePanels();
+      fitAll();
+    });
     document.getElementById("btn-toggle-labels").addEventListener("click", () => {
       labelsVisible = !labelsVisible;
       renderMapLayers();
@@ -851,6 +1080,22 @@
     document.getElementById("btn-next-leg").addEventListener("click", () => {
       const next = (activeStepIdx + 1) % ROUTE_DATA.stops.length;
       selectStop(next, true, false);
+    });
+
+    // 移动端悬浮工具栏与抽屉事件绑定
+    document.getElementById("m-btn-drawer").addEventListener("click", () => toggleMobilePanel("drawer"));
+    document.getElementById("m-btn-header").addEventListener("click", () => toggleMobilePanel("header"));
+    document.getElementById("m-btn-legend").addEventListener("click", () => toggleMobilePanel("legend"));
+    document.getElementById("m-btn-fit").addEventListener("click", () => {
+      closeMobilePanels();
+      fitAll();
+    });
+    document.getElementById("m-close-drawer").addEventListener("click", closeMobilePanels);
+    document.getElementById("m-close-header").addEventListener("click", closeMobilePanels);
+    document.getElementById("mobile-backdrop").addEventListener("click", closeMobilePanels);
+    window.addEventListener("resize", () => {
+      if (!isMobileView()) closeMobilePanels();
+      map.invalidateSize();
     });
 
     initNavModalEvents();
